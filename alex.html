@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 Labubu Alex - Tebak Hewan</title>
+    <style>
+        /* CSS sama seperti sebelumnya - sudah perfect */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container { text-align: center; max-width: 500px; padding: 20px; }
+        .labubu { width: 220px; height: 220px; margin: 20px; border-radius: 50%; box-shadow: 0 15px 35px rgba(0,0,0,0.2); animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .speech { background: rgba(255,255,255,0.95); padding: 25px; border-radius: 25px; margin: 20px 0; box-shadow: 0 15px 40px rgba(0,0,0,0.15); font-size: 18px; line-height: 1.6; }
+        input { padding: 15px 20px; font-size: 18px; border: 3px solid #ff9a9e; border-radius: 30px; width: 280px; margin: 15px 0; text-align: center; }
+        input:focus { border-color: #ff6b9d; outline: none; transform: scale(1.02); }
+        .btn { background: linear-gradient(45deg, #ff6b9d, #ff9a9e); color: white; border: none; padding: 15px 35px; font-size: 18px; border-radius: 30px; cursor: pointer; margin: 10px; font-weight: bold; box-shadow: 0 8px 25px rgba(255,107,157,0.4); transition: all 0.3s; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(255,107,157,0.6); }
+        .btn:active { transform: translateY(-1px); }
+        .hidden { display: none !important; }
+        .game-img { width: 280px; height: 280px; border-radius: 20px; margin: 20px 0; box-shadow: 0 15px 40px rgba(0,0,0,0.2); object-fit: cover; }
+        .opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 400px; margin: 20px auto; }
+        .skor { font-size: 24px; color: #ff6b9d; margin: 15px 0; font-weight: bold; }
+        h1 { color: #ff6b9d; font-size: 28px; margin-bottom: 10px; }
+        .sound-btn { background: #4ecdc4 !important; font-size: 14px; padding: 8px 15px !important; }
+        .music-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    </style>
+</head>
+<body>
+    <!-- 🎵 AUDIO ELEMENTS (MP3 CDN GRATIS) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.ogg" type="audio/ogg">
+    </audio>
+    <audio id="voiceHello" preload="auto">
+        <source src="https://www.soundjay.com/human/sounds/laugh-1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="voiceCorrect" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/ding-1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="voiceWrong" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/buzz-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 🎵 MUSIC TOGGLE BUTTON -->
+    <button class="btn sound-btn music-toggle" onclick="toggleMusic()" id="musicBtn">🎵 ON</button>
+
+    <div class="container">
+        <!-- INTRO (SAMA SEPERTI SEBELUMNYA) -->
+        <div id="intro">
+            <img src="https://i.ibb.co/7rZ3Q8w/labubu-cute.png" class="labubu" alt="Labubu Alex" onerror="this.src='https://via.placeholder.com/220/ff9a9e/fff?text=🧸'">
+            <div class="speech">
+                <h1>👋 Halo! Aku <strong>Alex</strong>! 🧸</h1>
+                <p><em>Boneka Labubu asli yang super lucu!</em> ✨</p>
+                <p><strong>Namamu siapa ya?</strong> Tulis dong! 😊</p>
+            </div>
+            <input type="text" id="nama" placeholder="Tulis namamu disini..." maxlength="15">
+            <br>
+            <button class="btn" onclick="lanjut()">➡️ Lanjut Yuk!</button>
+        </div>
+
+        <!-- SAPAAN -->
+        <div id="sapa" class="hidden">
+            <img src="https://i.ibb.co/7rZ3Q8w/labubu-cute.png" class="labubu" alt="Labubu Alex">
+            <div class="speech">
+                <h1>Hai <span id="namaku"></span>! 🎉</h1>
+                <p>Yey! Senang banget ketemu kamu! 🥰</p>
+                <p>Ayo main <strong>Tebak Gambar Hewan</strong> bareng aku!</p>
+            </div>
+            <button class="btn" onclick="mulaiGame()">🎮 Ayo Main Sekarang!</button>
+        </div>
+
+        <!-- GAME -->
+        <div id="game" class="hidden">
+            <img src="https://i.ibb.co/7rZ3Q8w/labubu-cute.png" class="labubu" alt="Labubu Alex">
+            <div class="skor" id="skor">Skor: 0/10 ⭐</div>
+            <div class="speech">
+                <h2 id="pertanyaan">🐾 Tebak hewan apa ini?</h2>
+                <img id="gambar" class="game-img" alt="Tebak Hewan">
+            </div>
+            <div class="opsi" id="pilihan"></div>
+            <button class="btn" id="selanjutnya" onclick="selanjutnya()" style="display:none; grid-column: span 2;">➡️ Soal Berikutnya</button>
+        </div>
+
+        <!-- AKHIR -->
+        <div id="akhir" class="hidden">
+            <img src="https://i.ibb.co/7rZ3Q8w/labubu-cute.png" class="labubu" alt="Labubu Alex">
+            <div class="speech">
+                <h1>🎊 Permainan Selesai! 🎊</h1>
+                <h2 id="skorAkhir" style="color:#ff6b9d">Skor: 0/10 ⭐</h2>
+                <p>Terima kasih ya <span id="namakuAkhir"></span> sudah nemenin aku main! 🥰</p>
+                <p>Aku bingung mau perkenalan gimana, jadi aku buat ini dulu 😅</p>
+                <p style="font-size:20px; color:#ff6b9d; font-weight:bold;">
+                    💌 Silakan lanjut di DM yaaa! 💌
+                </p>
+            </div>
+            <button class="btn" onclick="restart()">🔄 Main Lagi!</button>
+        </div>
+    </div>
+
+    <script>
+        // 🎵 AUDIO CONTROLS
+        const bgMusic = document.getElementById('bgMusic');
+        const voiceHello = document.getElementById('voiceHello');
+        const voiceCorrect = document.getElementById('voiceCorrect');
+        const voiceWrong = document.getElementById('voiceWrong');
+        let musicOn = false;
+
+        // GAME DATA (SAMA)
+        const hewan = [
+            {img:"https://i.ibb.co/1qW9QbR/dog.jpg", jawaban:["Kucing","Anjing","Kelinci"], benar:1},
+            {img:"https://i.ibb.co/99dYQ8m/cat.jpg", jawaban:["Anjing","Kucing","Tikus"], benar:1},
+            {img:"https://i.ibb.co/k2mQbYQ/mouse.jpg", jawaban:["Tikus","Kelinci","Kucing"], benar:0},
+            {img:"https://i.ibb.co/wZx3QbR/rabbit.jpg", jawaban:["Tikus","Kelinci","Anjing"], benar:1},
+            {img:"https://i.ibb.co/5rP5y8m/lion.jpg", jawaban:["Harimau","Singa","Semute"], benar:1},
+            {img:"https://i.ibb.co/7vYQb3T/tiger.jpg", jawaban:["Singa","Harimau","Gajah"], benar:1},
+            {img:"https://i.ibb.co/3yW2QbR/elephant.jpg", jawaban:["Gajah","Kuda","Kerbau"], benar:0},
+            {img:"https://i.ibb.co/kcV5y8m/horse.jpg", jawaban:["Kuda","Kerbau","Sapi"], benar:0},
+            {img:"https://i.ibb.co/1rP5y8T/chicken.jpg", jawaban:["Ayam","Bebek","Angsa"], benar:0},
+            {img:"https://i.ibb.co/4yW2QbT/frog.jpg", jawaban:["Katak","Ular","Kadal"], benar:0}
+        ];
+
+        let skor = 0, soalSekarang = 0, namaPlayer = '';
+
+        // 🎵 MUSIC TOGGLE
+        function toggleMusic() {
+            musicOn = !musicOn;
+            document.getElementById('musicBtn').textContent = musicOn ? '🎵 ON' : '🔇 OFF';
+            document.getElementById('musicBtn').style.background = musicOn ? '#4ecdc4' : '#ff6b6b';
+            
+            if(musicOn) {
+                bgMusic.volume = 0.3;
+                bgMusic.play().catch(() => {}); // Ignore autoplay block
+            } else {
+                bgMusic.pause();
+            }
+        }
+
+        // 🎵 PLAY SOUND (User interaction required)
+        function playSound(sound) {
+            if(!musicOn) return;
+            sound.currentTime = 0;
+            sound.volume = 0.7;
+            sound.play().catch(() => {}); // Silent fail
+        }
+
+        function lanjut() {
+            namaPlayer = document.getElementById('nama').value.trim();
+            if(!namaPlayer) { alert('😊 Tulis nama dulu ya!'); return; }
+            
+            document.getElementById('namaku').textContent = namaPlayer;
+            document.getElementById('namakuAkhir').textContent = namaPlayer;
+            playSound(voiceHello);
+            
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('sapa').classList.remove('hidden');
+        }
+
+        function mulaiGame() {
+            document.getElementById('sapa').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            skor = soalSekarang = 0;
+            tampilSoal();
+        }
+
+        function tampilSoal() {
+            const h = hewan[soalSekarang];
+            document.getElementById('gambar').src = h.img;
+            document.getElementById('pertanyaan').textContent = '🐾 Tebak hewan ini!';
+            document.getElementById('skor').textContent = `Skor: ${skor}/10`;
+            
+            const pilihan = document.getElementById('pilihan');
+            pilihan.innerHTML = '';
+            
+            h.jawaban.forEach((text, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.innerHTML = text;
+                btn.onclick = () => jawab(i);
+                pilihan.appendChild(btn);
+            });
+        }
+
+        function jawab(pilih) {
+            const h = hewan[soalSekarang];
+            const buttons = document.querySelectorAll('#pilihan button');
+            
+            buttons.forEach((btn, i) => {
+                btn.onclick = null;
+                if(i === h.benar) {
+                    btn.style.background = '#4ecdc4';
+                    btn.innerHTML += ' <strong>✅ BENAR</strong>';
+                    playSound(voiceCorrect);
+                } else if(i === pilih) {
+                    btn.style.background = '#ff6b6b';
+                    btn.innerHTML += ' ❌';
+                    playSound(voiceWrong);
+                }
+            });
+            
+            if(pilih === h.benar) skor++;
+            document.getElementById('selanjutnya').style.display = 'block';
+        }
+
+        function selanjutnya() {
+            soalSekarang++;
+            if(soalSekarang < 10) {
+                tampilSoal();
+                document.getElementById('selanjutnya').style.display = 'none';
+            } else selesai();
+        }
+
+        function selesai() {
+            document.getElementById('skorAkhir').textContent = `Skor: ${skor}/10`;
+            document.getElementById('game').classList.add('hidden');
+            document.getElementById('akhir').classList.remove('hidden');
+            playSound(voiceHello);
+        }
+
+        function restart() {
+            document.getElementById('akhir').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+            document.getElementById('nama').value = '';
+        }
+
+        // Enter key
+        document.addEventListener('keypress', e => e.key === 'Enter' && lanjut());
+
+        // Auto start music setelah user interact
+        document.addEventListener('click', function startMusic() {
+            toggleMusic();
+            document.removeEventListener('click', startMusic);
+        }, { once: true });
+    </script>
+</body>
+</html>
